@@ -1,0 +1,29 @@
+module Top_SeqDet_7Seg (
+    input  wire clk_in,
+    input  wire reset_n,    
+    input  wire btn_n,       
+    output wire [6:0] seg7,
+    output wire [5:0] dig6,
+    output wire led_out
+);
+
+    wire hit;
+    wire [2:0] state_q;
+
+    SeqDetFSM_SlowClk fsm_inst (
+        .clk_in(clk_in),
+        .reset(~reset_n),     
+        .din(~btn_n),         
+        .hit(hit),
+        .state_q(state_q)
+    );
+
+    assign led_out = hit;
+
+    SevenSeg3Bit disp_inst (
+        .val3(state_q),
+        .seg7(seg7),
+        .dig6(dig6)
+    );
+
+endmodule
