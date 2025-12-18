@@ -1,0 +1,60 @@
+module SeqDetFSM_SlowClk (
+    input  wire clk_in,
+    input  wire reset,      
+    input  wire din,
+    output reg  hit,        
+    output reg  [2:0] state_q
+);
+
+    
+    reg slow_clk = 0;
+    reg [24:0] divcount = 0;
+
+    always @(posedge clk_in) begin
+        if (reset) begin
+            divcount <= 0;
+            slow_clk <= 0;
+        end else begin
+            divcount <= divcount + 1;
+            if (divcount == 25'h1FF_FFFF) begin
+                divcount <= 0;
+                slow_clk <= ~slow_clk;
+            end
+        end
+    end
+
+    
+    localparam S0 = 3'b000,
+               S1 = 3'b001,
+               S2 = 3'b010,
+               S3 = 3'b011,
+               S4 = 3'b100;
+
+    reg [2:0] state_d;
+
+    
+    always @(*) begin
+        case (state_q)
+            S0: state_d = (din == 0) ? S0 : S1;
+            S1: state_d = (din == 0) ? S0 : S2;
+            S2: state_d = (din == 0) ? S3 : S2;
+            S3: state_d = (din == 0) ? S0 : S4;
+            S4: state_d = (din == 0) ? S0 : S1; 
+            default: state_d = S0;
+        endcase
+    end
+
+    
+    always @(posedge slow_clk or posedge reset) begin
+        if (reset)
+            state_q <= S0;
+        else
+            state_q <= state_d;
+    end
+
+    
+    always @(*) begin
+        hit = (state_q == S4);
+    end
+
+endmodule
