@@ -1,0 +1,61 @@
+`timescale 1ns/1ps
+
+module SeqDetFSM_SlowClk_tb;
+
+    reg clk_in;
+    reg reset;
+    reg din;
+    wire hit;
+    wire [2:0] state_q;
+
+    SeqDetFSM_SlowClk dut (
+        .clk_in(clk_in),
+        .reset(reset),
+        .din(din),
+        .hit(hit),
+        .state_q(state_q)
+    );
+
+    always #5 clk_in = ~clk_in;
+
+    task send_bit(input b);
+    begin
+        din = b;
+        dut.slow_clk = 0; #10;
+        dut.slow_clk = 1; #10;
+    end
+    endtask
+
+    initial begin
+        clk_in = 0;
+        reset  = 1;
+        din    = 0;
+
+        #20;
+        reset = 0;
+
+        send_bit(0);
+        send_bit(0);
+        send_bit(1);
+        send_bit(0);
+        send_bit(0);
+
+        send_bit(1);
+        send_bit(1);
+        send_bit(0);
+        send_bit(1);
+
+        send_bit(1);
+        send_bit(0);
+        send_bit(1);
+        send_bit(1);
+        send_bit(0);
+        send_bit(0);
+        send_bit(1);
+        send_bit(0);
+
+        #100;
+        $finish;
+    end
+
+endmodule
