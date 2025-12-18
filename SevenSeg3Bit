@@ -1,0 +1,24 @@
+module SevenSeg3Bit (
+    input  wire [2:0] val3,
+    output reg  [6:0] seg7,
+    output wire [5:0] dig6
+);
+
+    
+    assign dig6 = 6'b111110;
+
+    always @(*) begin
+        case (val3)
+            3'b000: seg7 = 7'b1000000;
+            3'b001: seg7 = 7'b1111001;
+            3'b010: seg7 = 7'b0100100;
+            3'b011: seg7 = 7'b0110000;
+            3'b100: seg7 = 7'b0011001;
+            3'b101: seg7 = 7'b0010010;
+            3'b110: seg7 = 7'b0000010;
+            3'b111: seg7 = 7'b1111000;
+            default: seg7 = 7'b1111111;
+        endcase
+    end
+
+endmodule
